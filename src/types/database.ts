@@ -24,15 +24,15 @@ type Table<Row, Required extends keyof Row> = {
   Relationships: [];
 };
 
-export interface Profile {
+export type Profile = {
   id: string;
   email: string;
   full_name: string | null;
   role: UserRole;
   created_at: string;
-}
+};
 
-export interface Unit {
+export type Unit = {
   id: string;
   unit_number: string;
   floor: number;
@@ -41,9 +41,9 @@ export interface Unit {
   status: UnitStatus;
   category_hint: string | null;
   created_at: string;
-}
+};
 
-export interface Tenant {
+export type Tenant = {
   id: string;
   user_id: string | null;
   brand_name: string;
@@ -55,13 +55,13 @@ export interface Tenant {
   logo_url: string | null;
   opening_hours: string | null;
   created_at: string;
-}
+};
 
 /** Поля арендатора, доступные гостю (anon). Только их можно select-ить на публичных страницах. */
 export const PUBLIC_TENANT_COLUMNS = "id, brand_name, category, description, logo_url, opening_hours" as const;
 export type PublicTenant = Pick<Tenant, "id" | "brand_name" | "category" | "description" | "logo_url" | "opening_hours">;
 
-export interface Contract {
+export type Contract = {
   id: string;
   unit_id: string;
   tenant_id: string;
@@ -72,9 +72,9 @@ export interface Contract {
   penalty_rate: number;
   status: ContractStatus;
   created_at: string;
-}
+};
 
-export interface Lead {
+export type Lead = {
   id: string;
   contact_name: string;
   phone: string;
@@ -85,9 +85,9 @@ export interface Lead {
   status: LeadStatus;
   ai_proposal_draft: string | null;
   created_at: string;
-}
+};
 
-export interface Invoice {
+export type Invoice = {
   id: string;
   contract_id: string;
   period_month: string;
@@ -97,9 +97,9 @@ export interface Invoice {
   status: InvoiceStatus;
   paid_at: string | null;
   created_at: string;
-}
+};
 
-export interface Staff {
+export type Staff = {
   id: string;
   full_name: string;
   position: string;
@@ -109,9 +109,9 @@ export interface Staff {
   salary: number | null;
   status: StaffStatus;
   created_at: string;
-}
+};
 
-export interface Ticket {
+export type Ticket = {
   id: string;
   unit_id: string | null;
   created_by: string | null;
@@ -125,18 +125,18 @@ export interface Ticket {
   photo_after_url: string | null;
   created_at: string;
   closed_at: string | null;
-}
+};
 
-export interface AgentMessage {
+export type AgentMessage = {
   id: string;
   agent_type: AgentType;
   user_id: string;
   role: "user" | "assistant" | "tool";
   content: string;
   created_at: string;
-}
+};
 
-export interface UnitOccupancy {
+export type UnitOccupancy = {
   id: string;
   unit_number: string;
   floor: number;
@@ -148,7 +148,7 @@ export interface UnitOccupancy {
   brand_name: string | null;
   tenant_category: TenantCategory | null;
   logo_url: string | null;
-}
+};
 
 export type Database = {
   public: {
@@ -174,4 +174,4 @@ export type Database = {
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
-};
+};;
