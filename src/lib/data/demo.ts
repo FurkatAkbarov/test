@@ -1,6 +1,6 @@
 // Демо-данные для работы сайта БЕЗ подключённого Supabase.
 // Совпадают с supabase/seed.sql. Используются только если не заданы ключи в .env.local.
-import type { PublicTenant, UnitOccupancy, UnitStatus, TenantCategory } from "@/types/database";
+import type { Lead, PublicTenant, Staff, Ticket, TenantCategory, UnitOccupancy, UnitStatus } from "@/types/database";
 
 type T = PublicTenant;
 const t = (id: string, brand_name: string, category: TenantCategory, description: string, opening_hours = "10:00–22:00"): T => ({
@@ -49,4 +49,35 @@ export const DEMO_UNITS: UnitOccupancy[] = [
   u("206", 2, 80, 8000, "free", "Услуги / образование / салон красоты"),
   u("207", 2, 40, 8500, "occupied", "Бытовые услуги", "demo-t10"),
   u("208", 2, 120, 7500, "free", "Спорт / товары для дома"),
+];
+
+// ---------- Данные для ИИ-агентов (внутренние таблицы) ----------
+
+export const DEMO_LEADS: Lead[] = [
+  { id: "demo-l1", contact_name: "Айгерим Жумабаева", phone: "+7 701 222 33 44", brand_name: "Kofe Dala", business_type: "Кофейня", desired_area: 40, comment: "Ищем точку у входа, нужна вода и вытяжка. Открытие в феврале.", status: "new", ai_proposal_draft: null, created_at: "2026-11-27T11:20:00+05:00" },
+  { id: "demo-l2", contact_name: "Ерлан Касымов", phone: "+7 707 333 44 55", brand_name: "ИП Касымов «Silver Tau»", business_type: "Ювелирные изделия", desired_area: 25, comment: "Островной формат на первом этаже.", status: "new", ai_proposal_draft: null, created_at: "2026-11-26T16:05:00+05:00" },
+  { id: "demo-l3", contact_name: "Динара Омарова", phone: "+7 705 444 55 66", brand_name: "Beauty Lab Astana", business_type: "Салон красоты / ногтевой сервис", desired_area: 75, comment: "Нужна возможность подвести воду к 4 рабочим местам.", status: "in_progress", ai_proposal_draft: null, created_at: "2026-11-20T10:40:00+05:00" },
+];
+
+const st = (id: string, full_name: string, position: string, department: Staff["department"], shift_schedule: string, phone: string, salary: number): Staff => ({
+  id, full_name, position, department, shift_schedule, phone, salary, status: "active", created_at: "2026-01-10T09:00:00+05:00",
+});
+
+export const DEMO_STAFF: Staff[] = [
+  st("demo-s1", "Касенова Сауле Маратовна", "Супервайзер клининга", "Клининг", "5/2, 08:00–17:00", "+7 701 600 00 01", 350000),
+  st("demo-s2", "Ибраева Гульнар Ериковна", "Оператор уборки", "Клининг", "2/2, 08:00–20:00", "+7 702 600 00 02", 220000),
+  st("demo-s3", "Омаров Бауыржан Канатович", "Электрик", "Эксплуатация", "2/2, 08:00–20:00", "+7 705 600 00 03", 320000),
+  st("demo-s4", "Сеитов Даурен Аскарович", "Сантехник", "Эксплуатация", "5/2, 09:00–18:00", "+7 707 600 00 04", 300000),
+  st("demo-s5", "Жаксыбеков Нурлан Серикович", "Начальник охраны", "Охрана", "сутки/двое, 08:00–08:00", "+7 708 600 00 05", 380000),
+];
+
+const tk = (id: string, unit_number: string | null, location: string | null, category: Ticket["category"], description: string, priority: Ticket["priority"], status: Ticket["status"], assigned_to: string | null, created_at: string, closed_at: string | null = null): Ticket => ({
+  id, unit_id: unit_number ? `demo-u${unit_number}` : null, created_by: null, location, category, description, priority, status, assigned_to, photo_url: null, photo_after_url: null, created_at, closed_at,
+});
+
+export const DEMO_TICKETS: Ticket[] = [
+  tk("demo-k1", null, "Фудкорт, 2 этаж, зона столов у 202", "Клининг", "Разлит напиток, липкий пол в проходе — риск падения посетителей.", "high", "new", "demo-s2", "2026-11-28T13:10:00+05:00"),
+  tk("demo-k2", "105", null, "Электрика", "Мигают 3 светильника над витриной, один не горит.", "medium", "in_progress", "demo-s3", "2026-11-27T18:30:00+05:00"),
+  tk("demo-k3", null, "Санузел, 2 этаж (женский)", "Сантехника", "Подтекает смеситель, лужа под раковиной.", "medium", "done", "demo-s4", "2026-11-26T10:15:00+05:00", "2026-11-26T12:40:00+05:00"),
+  tk("demo-k4", "207", null, "Охрана", "Ночью дважды срабатывала сигнализация в помещении, арендатор просит проверить датчик.", "high", "new", null, "2026-11-28T09:05:00+05:00"),
 ];

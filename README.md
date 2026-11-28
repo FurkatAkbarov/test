@@ -21,3 +21,12 @@ Authentication → Users → Add user (email + пароль). Затем в SQL 
 ```sql
 update public.profiles set role = 'admin' where email = 'ваш@email.kz';
 ```
+
+## ИИ-агенты (OpenRouter)
+1. Ключ: https://openrouter.ai/keys. **Пополните баланс** (Settings → Credits) — при нулевом балансе запросы отклоняются.
+2. В `.env.local` (локально) или Vercel → Project → Settings → Environment Variables:
+   - `OPENROUTER_API_KEY` — ключ OpenRouter;
+   - `ADMIN_PASSWORD` — пароль на `/admin` (логин любой);
+   - `OPENROUTER_MODEL` — необязательно, по умолчанию `anthropic/claude-sonnet-5.5`.
+3. Откройте `/admin` → «Штат ИИ-агентов». Без Supabase агенты работают с демо-данными;
+   с Supabase нужен ещё `SUPABASE_SERVICE_ROLE_KEY` (только на сервере).
