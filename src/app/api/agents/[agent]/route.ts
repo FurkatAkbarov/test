@@ -6,7 +6,10 @@ import { AGENT_TOOLS, isImplementedAgent } from "@/lib/agents/tools";
 
 export const maxDuration = 60; // Vercel: стриминг ответа до 60 с
 
-const DEFAULT_MODEL = "anthropic/claude-sonnet-5.5";
+// Бесплатные модели OpenRouter (с поддержкой инструментов). Если основная перегружена —
+// OpenRouter сам переключается на следующую из списка (не более 3 моделей).
+const DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free";
+const DEFAULT_FALLBACKS = ["baidu/ernie-5.5-flash-preview:free", "google/gemma-4-31b-it:free"];
 const MAX_HISTORY = 40; // ограничиваем контекст, чтобы не жечь токены
 
 export async function POST(req: Request, { params }: { params: Promise<{ agent: string }> }) {
@@ -31,9 +34,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ agent: 
 
   const openrouter = createOpenRouter({ apiKey });
   const tools = AGENT_TOOLS[agent];
+  const model = process.env.OPENROUTER_MODEL || DEFAULT_MODEL;
+  const fallbacks = process.env.OPENROUTER_FALLBACK_MODELS
+    ? process.env.OPENROUTER_FALLBACK_MODELS.split(",").map((m) => m.trim()).filter(Boolean)
+    : DEFAULT_FALLBACKS;
 
   const result = streamText({
-    model: openrouter(process.env.OPENROUTER_MODEL || DEFAULT_MODEL),
+    model: openrouter(model),
+    providerOptions: { openrouter: { models: [model, ...fallbacks.filter((m) => m !== model)].slice(0, 3) } },
     system: SYSTEM_PROMPTS[agent](),
     messages: await convertToModelMessages(messages, { tools, ignoreIncompleteToolCalls: true }),
     tools,

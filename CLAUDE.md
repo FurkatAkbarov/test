@@ -7,14 +7,14 @@
 - [x] Этап 1 — фундамент: Next.js, shadcn/ui, схема и демо-данные Supabase
 - [x] Этап 2 — публичный сайт и карта (проверить на реальной БД после подключения Supabase)
 - [ ] Этап 3 — авторизация и `/admin`
-- [x] Этап 4 — агенты Брокераж и Клининг (через OpenRouter; полный прогон — после пополнения баланса OpenRouter)
+- [x] Этап 4 — агенты Брокераж и Клининг (OpenRouter, бесплатные модели; сценарии проверены на демо-данных)
 - [ ] Этап 5 — агенты Юрист, Бухгалтер, HR, экспорт документов
 - [ ] Этап 6 — кабинет арендатора, деплой на Vercel
 
 ## Стек
 Next.js 15 (App Router, `src/`), React 19, TypeScript strict, Tailwind CSS v4 (конфиг в `src/app/globals.css`, файла `tailwind.config` нет),
 shadcn/ui (стиль new-york, компоненты в `src/components/ui`), lucide-react, Supabase (`@supabase/ssr`),
-Vercel AI SDK v7 (`ai`, `@ai-sdk/react`) + OpenRouter (`@openrouter/ai-sdk-provider`), по умолчанию модель `anthropic/claude-sonnet-5.5`.
+Vercel AI SDK v7 (`ai`, `@ai-sdk/react`) + OpenRouter (`@openrouter/ai-sdk-provider`), по умолчанию бесплатные модели (`nvidia/nemotron-3-ultra-550b-a55b:free` + запасные).
 
 ## Архитектура
 ```
@@ -61,9 +61,11 @@ npm run lint
 - UI: `/admin/agents` (`components/agents/*`), API: `POST /api/agents/[agent]` — `streamText` + tools, до 8 шагов, `maxOutputTokens: 3000`, история обрезается до 40 сообщений.
 - Агент = промпт в `lib/agents/prompts.ts` + набор tools в `lib/agents/tools.ts` + карточка в `lib/agents/config.ts` (`enabled`). Новый агент (Этап 5): добавить во все три места.
 - Данные агентов — `lib/agents/repo.ts`: Supabase через service role (`lib/supabase/admin.ts`, обходит RLS — только сервер) или демо-хранилище в памяти, если Supabase не подключён.
-- Env: `OPENROUTER_API_KEY` (обязательно), `OPENROUTER_MODEL` (необязательно), `ADMIN_PASSWORD` — Basic Auth на `/admin` и `/api/agents` (`src/middleware.ts`), временно до входа на Этапе 3. Без пароля в production раздел закрыт.
+- Модели: по умолчанию бесплатные — основная `nvidia/nemotron-3-ultra-550b-a55b:free`, запасные `baidu/ernie-5.5-flash-preview:free`, `google/gemma-4-31b-it:free` (OpenRouter `models` fallback, максимум 3). Не добавляй `openrouter/free` — он выбирает и крошечные модели. Бесплатные модели бывают перегружены (429) и медленнее (~20–40 с на ответ).
+- Env: `OPENROUTER_API_KEY` (обязательно), `OPENROUTER_MODEL` и `OPENROUTER_FALLBACK_MODELS` (через запятую, необязательно), `ADMIN_PASSWORD` — Basic Auth на `/admin` и `/api/agents` (`src/middleware.ts`), временно до входа на Этапе 3. Без пароля в production раздел закрыт.
 - История диалогов пока только в браузере; запись в `agent_messages` — после авторизации (нужен user_id).
 - В облачном контейнере Claude Code Node не ходит через прокси сам: запускать с `NODE_USE_ENV_PROXY=1` (на Vercel/локально не нужно).
+  Останавливать сервер: `pkill -f next-server` (иначе старый процесс держит порт и отвечает старой сборкой).
 
 ## Демо-данные (seed.sql)
 2 этажа, 16 лотов (101–108, 201–208): 10 заняты, 6 свободны (104 — 42 м² под кофейню у входа, 106, 108, 204, 206, 208).
