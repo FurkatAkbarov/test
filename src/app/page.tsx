@@ -1,103 +1,112 @@
-import Image from "next/image";
+import { CheckCircle2, CircleAlert, Database } from "lucide-react";
 
-export default function Home() {
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { formatKZT } from "@/lib/utils";
+import type { UnitOccupancy } from "@/types/database";
+
+// Этап 1: техническая страница проверки подключения к Supabase.
+// На Этапе 2 будет заменена полноценной главной публичного сайта.
+export const dynamic = "force-dynamic";
+
+async function loadUnits(): Promise<{ units: UnitOccupancy[]; error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { units: [], error: "Не заданы NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY в .env.local" };
+  }
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("unit_occupancy")
+      .select("*")
+      .order("unit_number");
+    if (error) return { units: [], error: error.message };
+    return { units: data ?? [], error: null };
+  } catch (e) {
+    return { units: [], error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export default async function Home() {
+  const { units, error } = await loadUnits();
+  const free = units.filter((u) => u.status === "free");
+  const gla = units.reduce((sum, u) => sum + Number(u.area_sqm), 0);
+  const occupiedArea = units.filter((u) => u.status === "occupied").reduce((s, u) => s + Number(u.area_sqm), 0);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <main className="mx-auto max-w-5xl space-y-6 px-4 py-10">
+      <header className="space-y-1">
+        <p className="text-muted-foreground text-sm">Koktal Mall OS · Этап 1</p>
+        <h1 className="text-3xl font-semibold">ТРЦ «Коктал», Астана</h1>
+      </header>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Database className="size-5" /> Подключение к Supabase
+          </CardTitle>
+          <CardDescription>Читаем представление unit_occupancy под ролью гостя (anon).</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {error ? (
+            <p className="text-destructive flex items-start gap-2 text-sm">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" /> {error}
+            </p>
+          ) : units.length === 0 ? (
+            <p className="flex items-start gap-2 text-sm">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" />
+              Подключение есть, но таблица пустая — выполните supabase/seed.sql.
+            </p>
+          ) : (
+            <p className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 className="size-4" /> Подключено: {units.length} помещений, {free.length} свободно,
+              GLA {gla.toLocaleString("ru-RU")} м², заполняемость{" "}
+              {gla ? Math.round((occupiedArea / gla) * 100) : 0}% по площади.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {units.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Помещения</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Лот</TableHead>
+                  <TableHead>Этаж</TableHead>
+                  <TableHead className="text-right">Площадь, м²</TableHead>
+                  <TableHead className="text-right">Ставка за м²</TableHead>
+                  <TableHead>Статус</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {units.map((u) => (
+                  <TableRow key={u.id}>
+                    <TableCell className="font-medium">{u.unit_number}</TableCell>
+                    <TableCell>{u.floor}</TableCell>
+                    <TableCell className="text-right">{Number(u.area_sqm)}</TableCell>
+                    <TableCell className="text-right">{formatKZT(Number(u.base_rate))}</TableCell>
+                    <TableCell>
+                      {u.status === "occupied" ? (
+                        <Badge variant="secondary">{u.brand_name ?? "Занято"}</Badge>
+                      ) : u.status === "free" ? (
+                        <Badge className="bg-emerald-600 text-white">Свободно</Badge>
+                      ) : (
+                        <Badge variant="outline">На ремонте</Badge>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+    </main>
   );
 }
